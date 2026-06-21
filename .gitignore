@@ -2,6 +2,8 @@
 .env
 config/local_settings.py
 .claude/settings.local.json
+# 个人上传操作指南（仅本地参考，不进公开仓库）
+UPLOAD_GUIDE.md
 
 # ───────────────────────── 大文件（GitHub 单文件上限 100MB）─────────────────────────
 # 领域微调 Reranker 权重 2.2GB → 放 HuggingFace Hub，下载方式见 README
