@@ -97,9 +97,20 @@ pip install -r api/requirements.txt
 ---
 
 ## 四、隔离环境复现前提（数据/模型就位）
-复现前确保以下已就位（随源码包提供或按下方重建）：
-- `data/manuals/`（40 手册）、`data/images/`（2608 图）、`data/question_public.csv`。
-- `models/reranker-finetuned/`（微调 Reranker，2.27GB）。
+
+> 📦 **资源获取（GitHub 版）**：为保持仓库精简，**图片与微调模型不随仓库分发**，按下方获取：
+> - **手册配图**（2608 张）：从本仓库 **Releases** 下载 `images.zip`，解压到 `data/images/`：
+>   ```bash
+>   unzip images.zip -d data/images/
+>   ```
+> - **微调 Reranker**（`models/reranker-finetuned/`，约 2.2GB）：精排所用为领域自微调的
+>   `bge-reranker-v2-m3`。如需完整复现可联系作者获取权重；或将 reranker 加载路径改指向公开基座
+>   `BAAI/bge-reranker-v2-m3`（首次运行自动从 HuggingFace 下载，精排精度略降）。
+> - **索引 / 中间产物**（`knowledge_base/`、`data/processed/`）：可由手册一键重建，见第六节 6.2。
+
+复现前确保以下已就位：
+- `data/manuals/`（40 手册）、`data/images/`（2608 图，见上「资源获取」）、`data/question_public.csv`。
+- `models/reranker-finetuned/`（微调 Reranker）或回退公开基座（见上「资源获取」）。
 - `knowledge_base/`（索引）—— **若缺失**，按"第六节 6.2"跑 step2→4 + step8 重建即可（step1 手册清洗已离线完成、无需复现）。
 
 ---
