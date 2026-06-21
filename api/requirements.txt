@@ -1,0 +1,5 @@
+# === /chat 在线服务依赖（在主 requirements.txt 之外额外需要）===
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+httpx>=0.26.0          # FastAPI TestClient 依赖（测试用）
+python-multipart>=0.0.9 # 表单/上传兼容（预留）

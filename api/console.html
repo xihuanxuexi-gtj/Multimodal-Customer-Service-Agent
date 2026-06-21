@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多模态客服智能体 · 在线验证台</title>
+<style>
+ body{font-family:system-ui,"Microsoft YaHei",Arial,sans-serif;max-width:840px;margin:22px auto;padding:0 16px;color:#222;line-height:1.6}
+ h1{font-size:20px;margin:0 0 2px}
+ .sub{color:#666;font-size:13px;margin-bottom:16px}
+ label{display:block;margin:10px 0 4px;font-size:13px;color:#444}
+ input,textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px;font-family:inherit}
+ textarea{height:72px;resize:vertical}
+ .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:220px}
+ button{margin-top:12px;padding:10px 20px;background:#2563eb;color:#fff;border:0;border-radius:6px;font-size:15px;cursor:pointer}
+ button.sec{background:#888;margin-left:8px}
+ button:disabled{background:#9bb6ee;cursor:default}
+ #out{margin-top:18px;padding:14px 16px;border:1px solid #e3e3e3;border-radius:8px;background:#fafafa;min-height:44px}
+ #out span{white-space:pre-wrap}
+ img.pic{max-width:260px;display:block;margin:10px 0;border:1px solid #ddd;border-radius:6px}
+ .meta{color:#888;font-size:12px;margin-top:8px}
+ .err{color:#c00}
+ code{background:#eee;padding:1px 5px;border-radius:4px}
+ .hint{font-size:12px;color:#999;margin-top:2px}
+</style>
+</head>
+<body>
+<h1>多模态客服智能体 · 在线验证台</h1>
+<div class="sub">输入问题（可附图、可多轮），点「发送」即调用 <code>/chat</code>。答案中的手册配图会在对应位置自动显示。</div>
+
+<label>API Token（Bearer 认证）</label>
+<input id="token" placeholder="粘贴评审方提供的 token" autocomplete="off">
+
+<label>问题（question）</label>
+<textarea id="q" placeholder="例如：DCB107 充电器的指示灯闪烁代表什么？"></textarea>
+
+<div class="row">
+ <div>
+  <label>图片（可选，最多 3 张）</label>
+  <input id="imgs" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+  <div class="hint">模拟用户上传凭证/截图，将自动转 Base64 随问题发送</div>
+ </div>
+ <div>
+  <label>会话 ID（多轮自动续接）</label>
+  <input id="sid" placeholder="留空=新会话；答完自动填入以便追问" autocomplete="off">
+  <div class="hint">想测"多轮记忆"：第一问后直接追问即可（如"那它充满电之后呢？"）</div>
+ </div>
+</div>
+
+<button id="send" onclick="ask()">发送</button>
+<button class="sec" onclick="newChat()">新会话</button>
+
+<div id="out">（答案显示在这里）</div>
+<div class="meta" id="meta"></div>
+
+<script>
+function fileToDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});}
+async function ask(){
+  const token=document.getElementById('token').value.trim();
+  const q=document.getElementById('q').value;
+  const sid=document.getElementById('sid').value.trim();
+  const files=document.getElementById('imgs').files;
+  const out=document.getElementById('out'), meta=document.getElementById('meta'), btn=document.getElementById('send');
+  if(!token){out.innerHTML='<span class="err">请先填 API Token</span>';return;}
+  if(!q.trim()){out.innerHTML='<span class="err">请输入问题</span>';return;}
+  const images=[];
+  for(let i=0;i<files.length && i<3;i++){images.push(await fileToDataURL(files[i]));}
+  const body={question:q}; if(images.length)body.images=images; if(sid)body.session_id=sid;
+  btn.disabled=true; out.textContent='思考中…'; meta.textContent='';
+  const t0=performance.now();
+  try{
+    const r=await fetch('/chat',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const dt=((performance.now()-t0)/1000).toFixed(1);
+    const j=await r.json();
+    if(j.code!==0){out.innerHTML='<span class="err">code='+j.code+'  '+(j.msg||'')+'</span>';meta.textContent='HTTP '+r.status+' · '+dt+'s';return;}
+    render(j.data.answer, out);
+    document.getElementById('sid').value=j.data.session_id;
+    document.getElementById('imgs').value='';  // 清掉已发送的图，避免带进下一轮追问/新会话
+    meta.textContent='HTTP '+r.status+' · 用时 '+dt+'s · session='+j.data.session_id;
+  }catch(e){out.innerHTML='<span class="err">请求失败：'+e+'</span>';}
+  finally{btn.disabled=false;}
+}
+function render(answer, out){
+  out.innerHTML='';
+  let ids=[]; const m=answer.match(/\[([^\[\]]*)\]\s*$/); let bodyText=answer;
+  if(m){ids=(m[1].match(/"([^"]+)"/g)||[]).map(s=>s.replace(/"/g,'')); bodyText=answer.slice(0,m.index).trim();}
+  const parts=bodyText.split('<PIC>');
+  parts.forEach((seg,i)=>{
+    if(seg){const s=document.createElement('span');s.textContent=seg;out.appendChild(s);}
+    if(i<parts.length-1 && ids[i]){out.appendChild(makeImg(ids[i]));}
+  });
+  for(let k=Math.max(parts.length-1,0);k<ids.length;k++){out.appendChild(makeImg(ids[k]));}
+}
+function makeImg(id){const im=document.createElement('img');im.className='pic';im.src='/images/'+id;im.alt=id;im.title=id;return im;}
+function newChat(){document.getElementById('sid').value='';document.getElementById('q').value='';document.getElementById('imgs').value='';document.getElementById('out').textContent='（新会话）';document.getElementById('meta').textContent='';}
+</script>
+</body>
+</html>
