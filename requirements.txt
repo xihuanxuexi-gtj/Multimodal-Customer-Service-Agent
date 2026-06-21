@@ -1,0 +1,15 @@
+# 多模态客服智能体 · 核心依赖（离线管线 step1–8 + 在线引擎共用）
+# 在线 /chat 服务的额外依赖见 api/requirements.txt
+# 已按全代码库实际 import 核查，仅保留真正使用的库。
+#
+# 安装：先装 CUDA 版 torch（见 README「环境配置」），再 pip install -r requirements.txt
+
+openai>=1.0.0          # 大模型 API（DashScope OpenAI 兼容；生成 / VLM 读图 / 手册清洗 / 评测裁判）
+FlagEmbedding>=1.2.0   # BGE-M3 嵌入(Dense+Sparse) + BGE-Reranker-v2-m3 精排
+transformers>=4.40.0   # DINOv2 视觉嵌入（多模态"图到图"检索）
+torch>=2.1.0           # 深度学习后端（GPU 必需，需装 CUDA 版，见 README）
+faiss-cpu>=1.7.4       # 稠密向量检索（FAISS FlatIP，余弦相似度）
+rank-bm25>=0.2.2       # BM25 关键词检索
+jieba>=0.42.1          # 中文分词（BM25 / 标题词重叠）
+numpy>=1.24.0          # 数值计算
+Pillow>=10.0.0         # 图片读取（VLM 输入 / 视觉索引构建）
