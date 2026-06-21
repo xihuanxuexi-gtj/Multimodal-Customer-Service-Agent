@@ -1,0 +1,12 @@
+# 仓库内文本统一用 LF，检出时按需处理，消除 Windows/Unix 跨平台换行噪声
+* text=auto eol=lf
+
+# 二进制文件不做换行/diff 处理
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.pdf   binary
+*.pkl   binary
+*.index binary
+*.safetensors binary

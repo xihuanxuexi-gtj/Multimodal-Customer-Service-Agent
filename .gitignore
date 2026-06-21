@@ -1,0 +1,33 @@
+# ───────────────────────── 密钥 / 本地配置（绝不提交）─────────────────────────
+.env
+config/local_settings.py
+.claude/settings.local.json
+
+# ───────────────────────── 大文件（GitHub 单文件上限 100MB）─────────────────────────
+# 领域微调 Reranker 权重 2.2GB → 放 HuggingFace Hub，下载方式见 README
+models/
+# 2608 张手册配图（152MB），可按需单独提供
+data/images/
+# 可由 step2~4 / step8 从手册重建的索引与中间产物
+data/processed/
+knowledge_base/
+
+# ───────────────────────── 隐私 ─────────────────────────
+个人简历.pdf
+*.pdf
+
+# ───────────────────────── Python ─────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ───────────────────────── 系统 / 编辑器 ─────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
