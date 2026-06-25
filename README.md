@@ -228,3 +228,24 @@ python api/_test_e2e.py                # 全栈 e2e + 并发 12/12（自起 uvic
 | 检索策略 | Dense + BM25 + Sparse 三路召回 → RRF 融合 → Reranker 精排 |
 | 生成 | DashScope qwen-plus（在线，<20s）/ qwen3.7-max（离线榜单）|
 | 多模态读图 | qwen3-vl-plus（VLM）|
+
+---
+
+## 十、在线验证平台
+
+下面是自己搭建的在线平台上，展示相关实现能力
+
+### 1.通用类客服咨询能力
+
+<img width="894" height="722" alt="屏幕截图 2026-06-25 144548" src="https://github.com/user-attachments/assets/17afde2b-aad0-457e-bb9f-34474c289241" />
+
+### 2.产品说明手册咨询能力
+
+<img width="689" height="885" alt="屏幕截图 2026-06-25 145856" src="https://github.com/user-attachments/assets/e2cae269-b4dc-41a1-a684-22038a482413" />
+<img width="810" height="849" alt="屏幕截图 2026-06-25 153118" src="https://github.com/user-attachments/assets/68b8574c-7270-4e73-a04c-5dd40399d918" />
+
+### 3.产品图片识别能力
+
+<img width="807" height="599" alt="屏幕截图 2026-06-25 153026" src="https://github.com/user-attachments/assets/7bc63613-7818-441e-b52e-a6825358d831" />
+
+
